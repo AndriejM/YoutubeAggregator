@@ -1995,7 +1995,7 @@ globalThis.innerWidth = 1280;
     );
 
     // --- stage 11: group avatars -------------------------------------------
-    check("stage11: icon catalog exposes themes", yga.groupIcons.themes.length === 38,
+    check("stage11: icon catalog exposes themes", yga.groupIcons.themes.length === 39,
       String(yga.groupIcons.themes.length));
     check("stage11: PNG theme path", yga.groupIcons.path("nature", 1) === "icons/groups/nature/1.png",
       yga.groupIcons.path("nature", 1));
@@ -2041,7 +2041,7 @@ globalThis.innerWidth = 1280;
     let avatarPicker = document.querySelector(".yga-icon-modal");
     check("stage11: avatar picker opens", !!avatarPicker);
     check("stage11: picker has none, themes and URL tabs", !!avatarPicker &&
-      avatarPicker.querySelectorAll(".yga-icon-tab").length === 40,
+      avatarPicker.querySelectorAll(".yga-icon-tab").length === 41,
       avatarPicker && String(avatarPicker.querySelectorAll(".yga-icon-tab").length));
     const firstCell = avatarPicker && avatarPicker.querySelector(".yga-icon-cell");
     check("stage11: picker renders icon grid", !!firstCell &&

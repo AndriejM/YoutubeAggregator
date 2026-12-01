@@ -91,6 +91,12 @@ window.yga = window.yga || {};
     "count": 315
   },
   {
+    "id": "free-social-and-interface",
+    "label": "Free Social And Interface",
+    "ext": "png",
+    "count": 400
+  },
+  {
     "id": "furniture",
     "label": "Furniture",
     "ext": "png",
