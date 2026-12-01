@@ -8,6 +8,12 @@ window.yga = window.yga || {};
   const u = yga.panel.util;
   const el = u.el;
 
+  // Same glyph as the panel header close button (panel.js CLOSE_SVG).
+  const CLOSE_SVG =
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' +
+    '<path d="M6 6l12 12M18 6L7 18" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round"/></svg>';
+
   let openBox = null;
   let keyHandler = null;
 
@@ -47,13 +53,26 @@ window.yga = window.yga || {};
     }
   }
 
-  function makeTab(label, tab, selected, onSelect) {
+  function makeTab(label, tab, selected, search, onSelect) {
     const btn = el("button", "yga-panel-chip yga-icon-tab", { type: "button" });
     btn.textContent = label;
     btn._ygaTab = tab;
+    btn._ygaSearch = search || "";
     if (selected) btn.classList.add("yga-active");
     btn.addEventListener("click", () => onSelect(tab));
     return btn;
+  }
+
+  // 39+ themes do not fit a wrapped chip cloud, so the tabs live in one
+  // horizontal strip and the filter input hides the rest of them. «None» and
+  // «URL» are not themes, they always stay reachable.
+  function filterTabs(box) {
+    const input = box.querySelector(".yga-icon-filter-input");
+    const q = String(input && input.value || "").trim().toLowerCase();
+    for (const tab of box.querySelectorAll(".yga-icon-tab")) {
+      const pinned = tab._ygaTab && tab._ygaTab.type !== "builtin";
+      tab.classList.toggle("yga-icon-tab-hidden", !pinned && !!q && tab._ygaSearch.indexOf(q) < 0);
+    }
   }
 
   function markTabs(box, selected) {
@@ -191,11 +210,32 @@ window.yga = window.yga || {};
       "aria-modal": "true",
       "aria-label": yga.i18n("groupAvatarTitle")
     });
+    const header = el("div", "yga-icon-modal-header");
     const title = el("h3", "yga-panel-modal-title");
     title.textContent = yga.i18n("groupAvatarTitle");
+    const x = el("button", "yga-panel-close yga-icon-modal-close", {
+      type: "button",
+      "aria-label": yga.i18n("panelClose"),
+      title: yga.i18n("panelClose")
+    });
+    x.innerHTML = CLOSE_SVG; // static markup (PLAN.md §12)
+    x.addEventListener("click", close);
+    header.appendChild(title);
+    header.appendChild(x);
+
+    const top = el("div", "yga-icon-top");
     const preview = el("div", "yga-icon-preview");
-    const tabs = el("div", "yga-panel-tabs yga-icon-tabs", { role: "tablist" });
     const colorRow = el("div", "yga-icon-color-row");
+    top.appendChild(preview);
+    top.appendChild(colorRow);
+
+    const filter = el("input", "yga-panel-input yga-icon-filter-input", {
+      type: "search",
+      "aria-label": yga.i18n("groupAvatarFilter"),
+      placeholder: yga.i18n("groupAvatarFilter")
+    });
+    filter.addEventListener("input", () => filterTabs(box));
+    const tabs = el("div", "yga-panel-tabs yga-icon-tabs", { role: "tablist" });
     const content = el("div", "yga-icon-content");
     const bar = el("div", "yga-panel-bar");
     const remove = u.button("groupAvatarRemove");
@@ -285,30 +325,42 @@ window.yga = window.yga || {};
       render(box, selected, current, pick);
     }
 
-    tabs.appendChild(makeTab(yga.i18n("groupAvatarNone"), { type: "none" }, selected.type === "none", select));
-    for (const theme of (yga.groupIcons && yga.groupIcons.themes) || []) {
+    const themes = (yga.groupIcons && yga.groupIcons.themes) || [];
+    tabs.appendChild(
+      makeTab(yga.i18n("groupAvatarNone"), { type: "none" }, selected.type === "none", "none none", select)
+    );
+    for (const theme of themes) {
       tabs.appendChild(
         makeTab(
           theme.label,
           { type: "builtin", theme: theme.id },
           selected.type === "builtin" && selected.theme === theme.id,
+          (theme.label + " " + theme.id).toLowerCase(),
           select
         )
       );
     }
-    tabs.appendChild(makeTab(yga.i18n("groupAvatarUrl"), { type: "url" }, selected.type === "url", select));
+    tabs.appendChild(
+      makeTab(yga.i18n("groupAvatarUrl"), { type: "url" }, selected.type === "url", "url link", select)
+    );
 
     remove.addEventListener("click", () => pick(null));
     cancel.addEventListener("click", close);
-    box.appendChild(title);
-    box.appendChild(preview);
+    box.appendChild(header);
+    box.appendChild(top);
+    box.appendChild(filter);
     box.appendChild(tabs);
-    box.appendChild(colorRow);
     box.appendChild(content);
     box.appendChild(bar);
     panel.appendChild(box);
     openBox = box;
     updateColorRow();
+
+    // The active theme may be far right in the strip: bring it into view.
+    const activeTab = box.querySelector(".yga-icon-tab.yga-active");
+    if (activeTab && activeTab.scrollIntoView) {
+      activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
 
     keyHandler = (ev) => {
       if (ev.key !== "Escape") return;

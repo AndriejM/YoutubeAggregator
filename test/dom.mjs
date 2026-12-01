@@ -2043,6 +2043,24 @@ globalThis.innerWidth = 1280;
     check("stage11: picker has none, themes and URL tabs", !!avatarPicker &&
       avatarPicker.querySelectorAll(".yga-icon-tab").length === 41,
       avatarPicker && String(avatarPicker.querySelectorAll(".yga-icon-tab").length));
+    const tabFilter = avatarPicker && avatarPicker.querySelector(".yga-icon-filter-input");
+    check("stage11: picker has a theme filter field", !!tabFilter);
+    tabFilter.value = "nature";
+    tabFilter.dispatchEvent({ type: "input" });
+    await flush(10);
+    const visibleTabs = Array.from(avatarPicker.querySelectorAll(".yga-icon-tab"))
+      .filter((b) => !b.classList.contains("yga-icon-tab-hidden"));
+    check("stage11: filter keeps matching theme and pinned tabs", visibleTabs.length === 3 &&
+      visibleTabs.some((b) => b.textContent === "Nature") &&
+      visibleTabs.some((b) => b.textContent === "groupAvatarNone") &&
+      visibleTabs.some((b) => b.textContent === "groupAvatarUrl"),
+      visibleTabs.map((b) => b.textContent).join(","));
+    tabFilter.value = "";
+    tabFilter.dispatchEvent({ type: "input" });
+    await flush(10);
+    const shownTabs = Array.from(avatarPicker.querySelectorAll(".yga-icon-tab"))
+      .filter((b) => !b.classList.contains("yga-icon-tab-hidden"));
+    check("stage11: clearing the filter restores all tabs", shownTabs.length === 41, String(shownTabs.length));
     const firstCell = avatarPicker && avatarPicker.querySelector(".yga-icon-cell");
     check("stage11: picker renders icon grid", !!firstCell &&
       !!firstCell.querySelector(".yga-icon-img"));

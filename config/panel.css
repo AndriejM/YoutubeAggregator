@@ -493,20 +493,107 @@ img.yga-panel-avatar:not([src]) {
   font-weight: 600;
 }
 
-/* Stage 11: group avatar picker */
+/* Stage 11: group avatar picker. The dialog fills the viewport instead of
+   growing past it (the old centered 760px box pushed its title off-screen),
+   and only the icon grid scrolls. */
 .yga-icon-modal {
-  width: min(720px, calc(100vw - 48px));
-  max-height: min(760px, calc(100vh - 64px));
+  width: min(920px, calc(100vw - 32px));
+  /* The masthead is fixed on top of #content (§8.7), so the dialog must start
+     below it — otherwise its title hides behind the YouTube header. */
+  top: calc(var(--ytd-toolbar-height, 56px) + 16px);
+  height: calc(100vh - var(--ytd-toolbar-height, 56px) - 32px);
+  max-height: calc(100vh - var(--ytd-toolbar-height, 56px) - 32px);
+  gap: 10px;
+  padding: 14px 18px;
+  transform: translateX(-50%);
 }
 
-.yga-icon-preview {
+.yga-icon-modal-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+  gap: 12px;
+}
+
+.yga-icon-modal-header .yga-panel-modal-title {
+  flex: 1 1 auto;
+}
+
+.yga-icon-modal-close {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* Preview + tint share one row so the grid gets the whole remaining height. */
+.yga-icon-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.yga-icon-top .yga-icon-color-row {
+  flex: 1 1 240px;
+  padding: 0;
+}
+
+.yga-icon-filter-input {
+  flex: 0 0 auto;
+  width: min(320px, 100%);
+}
+
+.yga-icon-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: none;
+  margin: 0;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.yga-icon-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.yga-icon-tab-hidden {
+  display: none;
+}
+
+.yga-icon-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--yga-border);
   border-radius: 8px;
+}
+
+.yga-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  padding: 6px;
+}
+
+.yga-icon-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 .yga-icon-preview-img,
@@ -524,34 +611,15 @@ img.yga-panel-avatar:not([src]) {
   color: var(--yga-fg-dim);
 }
 
-.yga-icon-tabs {
-  max-height: 112px;
-  overflow: auto;
-}
-
-.yga-icon-content {
-  min-height: 260px;
-  overflow: auto;
-}
-
-.yga-icon-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 6px;
-  padding: 2px;
-}
-
-.yga-icon-cell {
-  display: inline-flex;
+.yga-icon-preview {
+  flex: 0 0 auto;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  padding: 4px;
-  background: transparent;
-  border: 1px solid transparent;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--yga-border);
   border-radius: 8px;
-  cursor: pointer;
 }
 
 .yga-icon-cell:hover {

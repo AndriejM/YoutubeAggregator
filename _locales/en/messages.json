@@ -243,6 +243,10 @@
     "message": "Choose group avatar",
     "description": "Title of the group avatar picker dialog"
   },
+  "groupAvatarFilter": {
+    "message": "Filter icon sets…",
+    "description": "Placeholder of the filter field above the icon set tabs in the group avatar picker"
+  },
   "groupAvatarNone": {
     "message": "None",
     "description": "Tab in the group avatar picker: no avatar"
